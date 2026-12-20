@@ -1,6 +1,7 @@
 import requests, json, os, re, sys
 import time
 from bs4 import BeautifulSoup
+from curl_cffi import requests as cffi
 
 TOKEN = os.environ["TOKEN"]
 CHAT_ID = os.environ["CHAT_ID"]
@@ -36,7 +37,17 @@ def fetch(url, tries=2):
             if i == tries - 1:
                 raise
             time.sleep(3)
-
+def fetch_vox(url, tries=2):
+    for i in range(tries):
+        try:
+            r = cffi.get(url, impersonate="chrome", timeout=30)
+            r.raise_for_status()
+            return r.text
+        except Exception as e:
+            print("VOX fetch failed:", url, "try", i + 1, e)
+            if i == tries - 1:
+                raise
+            time.sleep(3)
 
 def scene():
     html = fetch("https://cfc.scenecinemas.com/home")
@@ -65,8 +76,8 @@ def vox():
     titles, slugs = {}, []
     for page in ("/movies/whatson", "/movies/comingsoon"):
         try:
-            soup = BeautifulSoup(fetch(VOX_BASE + page), "html.parser")
-        except requests.RequestException as e:
+            soup = BeautifulSoup(fetch_vox(VOX_BASE + page), "html.parser")
+        except Exception as e:
             print("VOX page failed:", page, e)
             continue
         last_title = None
