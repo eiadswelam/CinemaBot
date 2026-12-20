@@ -1,0 +1,12 @@
+# Big releases. One keyword per line, case-insensitive, matched against
+# the film title and URL. Matches get a 🚨 alert and are checked on every pass.
+avengers
+doomsday
+dune
+spider man
+hunger games
+jumanji
+sonic
+narnia
+resident evil
+odyssey
