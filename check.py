@@ -26,7 +26,9 @@ def notify(text):
 r = requests.get(URL, timeout=20, headers={"User-Agent": "Mozilla/5.0"})
 r.raise_for_status()
 soup = BeautifulSoup(r.text, "html.parser")
-
+print("status:", r.status_code, "length:", len(r.text))
+print("title:", soup.title.string if soup.title else None)
+print(r.text[:500])
 movies = {}
 for a in soup.select('a[href*="/movie-details/"]'):
     href = urljoin(URL, a["href"])
