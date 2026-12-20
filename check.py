@@ -252,6 +252,14 @@ def scene_booking(scene_movies, iteration):
     first = not os.path.exists(file)
     seen = set() if first else set(load_json(file, []))
 
+    # The Scene home page only lists films that already have showtimes. Films seen on it
+    # earlier but not bookable yet (coming soon) must still have their own pages polled.
+    scene_movies = dict(scene_movies)
+    for href in load_json("seen.json", []):
+        if href not in scene_movies:
+            slug = href.rsplit("/", 1)[-1].removesuffix(".html")
+            scene_movies[href] = slug.replace("-", " ").replace("_", " ").title()
+
     # watchlist films are checked every pass, the rest every SLOW_EVERY passes
     todo = [
         h for h in scene_movies
