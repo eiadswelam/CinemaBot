@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Burst mode: keep polling every 30s for this many minutes (max 330). 0 = normal run."
+        default: "0"
 permissions:
   contents: write
 concurrency:
@@ -11,9 +15,27 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
-      - run: pip install requests beautifulsoup4 curl_cffi
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Work out polling window
+        env:
+          MINUTES: ${{ github.event.inputs.minutes }}
+        run: |
+          # Normal scheduled runs poll for ~4 min (so coverage is nearly continuous).
+          # PRIVATE repo? Actions minutes are limited: set DEFAULT=0 to go back to one pass per run.
+          DEFAULT=240
+          if [[ "$MINUTES" =~ ^[0-9]+$ ]] && [ "$MINUTES" -gt 0 ]; then
+            [ "$MINUTES" -gt 330 ] && MINUTES=330
+            echo "LOOP_SECONDS=$((MINUTES*60))" >> "$GITHUB_ENV"
+          else
+            echo "LOOP_SECONDS=$DEFAULT" >> "$GITHUB_ENV"
+          fi
       - run: python check.py
         env:
           TOKEN: ${{ secrets.TOKEN }}
@@ -25,5 +47,7 @@ jobs:
           git add seen*.json
           git diff --cached --quiet && exit 0
           git commit -m update
-          git pull --rebase
-          git push
+          for i in 1 2 3; do
+            git pull --rebase && git push && break
+            sleep 3
+          done
