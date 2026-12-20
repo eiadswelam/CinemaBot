@@ -282,7 +282,7 @@ def scene_booking(scene_movies, iteration):
     elif newly:
         announce("🎟️ BOOKING OPEN at Scene CFC", newly, seen)
         save_json(file, sorted(seen))
-    print("Scene booking: bookable films known:", len(seen))
+    print(f"Scene booking: polled {len(todo)} pages, bookable films known: {len(seen)}")
 
 
 # ---------- one pass ----------
