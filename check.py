@@ -73,4 +73,4 @@ def scene():
 
 VOX_BASE = "https://egy.voxcinemas.com"
 VOX_SKIP = {"whatson", "comingsoon"}
-VOX_LINK = re.compile(r"^(?:https://egy\.voxcinemas\.com)?/movies/([\w\-]+)/?(?:[#?].*)
+VOX_LINK = re.compile(r"^(?:https://egy\.voxcinemas\.com)?/movies/([\w\-]+)/?(?:[#?].*)?$")
