@@ -1,10 +1,14 @@
 import requests, json, os, re, sys
+import time
 from bs4 import BeautifulSoup
 
 TOKEN = os.environ["TOKEN"]
 CHAT_ID = os.environ["CHAT_ID"]
-HEADERS = {"User-Agent": "Mozilla/5.0"}
-
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
 
 def notify(text):
     try:
@@ -21,10 +25,17 @@ def notify(text):
         return False
 
 
-def fetch(url):
-    r = requests.get(url, timeout=20, headers=HEADERS)
-    r.raise_for_status()
-    return r.text
+def fetch(url, tries=2):
+    for i in range(tries):
+        try:
+            r = requests.get(url, timeout=(10, 30), headers=HEADERS)
+            r.raise_for_status()
+            return r.text
+        except requests.RequestException as e:
+            print("fetch failed:", url, "try", i + 1, e)
+            if i == tries - 1:
+                raise
+            time.sleep(3)
 
 
 def scene():
